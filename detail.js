@@ -1,43 +1,57 @@
-/* 페이지: 도서 상세 | 주소의 id로 Google Books 도서 한 권을 불러옵니다. */
+
+/* 페이지: 상세(detail.html)   만든 사람: 이름(GitHub 아이디)
+   맡은 기능: 필수 4 상세(두 번째 호출, 목록에 없던 정보 2개)
+   수업 밖 문법: 없음(있으면 그 줄 위에 // 출처: 주석)
+   생성형 AI 사용 기록: 없음 / 있으면 README.md의 생성형 AI 사용 내역에
+   출처: 교수 참고 보드 web-fa(https://github.com/martin-yeo/web-fa). 실습과제 #3 정답 예시를 STARTER.md 7절 '바꿔야 하는 4 곳'대로 재사용한 것. 이 줄은 지우지 않습니다 */
+
+// detail.js : 주소의 id로 영화 한 편 불러오기(두 번째 호출, board.js의 기본형과 같은 짜임)
 async function loadDetail() {
   const detail = document.getElementById("detail");
-  const id = getParam("id");
+  const id = getParam("id");   // detail.html?id=영화번호 의 번호(글자)
   if (!id) {
-    setState(detail, "error", "도서 번호가 없습니다. 도서 목록에서 카드를 눌러 들어오세요.");
+    setState(detail, "error", "영화 번호가 없습니다(보드에서 카드를 눌러 들어오세요)");
     return;
   }
-  setState(detail, "loading", "도서 정보를 불러오는 중입니다.");
+  setState(detail, "loading", "영화 정보를 불러오는 중입니다.");
   try {
-    const book = await fetchBookDetail(id);
-    const info = bookInfo(book);
-    const title = bookTitle(book);
-    const cover = bookCover(book);
-    const image = cover
-      ? `<img class="detail-cover" src="${escapeHTML(cover)}" alt="${escapeHTML(title)} 표지">`
-      : `<div class="poster-fallback detail-cover-fallback">${escapeHTML(title.slice(0,1))}</div>`;
-    const categories = (info.categories || []).join(", ") || "분야 정보 없음";
-    const identifiers = info.industryIdentifiers || [];
-    const isbn = identifiers.length ? identifiers.map(function(item){ return item.type + ": " + item.identifier; }).join(" / ") : "ISBN 정보 없음";
+    const data = await fetchJSON(tmdbUrl("movie/" + id));
     setState(detail, "done", "");
-    document.title = title + " | 책장 플러스원";
-    detail.innerHTML = `${image}<div class="detail-info">
-      <p class="eyebrow">BOOK DETAIL</p><h1>${escapeHTML(title)}</h1>
-      <p class="detail-author">${escapeHTML(bookAuthors(book))}</p>
-      <p class="detail-description">${escapeHTML(info.description || "책 소개가 등록되어 있지 않습니다.")}</p>
-      <dl class="book-meta">
-        <div><dt>출판사</dt><dd>${escapeHTML(info.publisher || "정보 없음")}</dd></div>
-        <div><dt>출간일</dt><dd>${escapeHTML(info.publishedDate || "정보 없음")}</dd></div>
-        <div><dt>분야</dt><dd>${escapeHTML(categories)}</dd></div>
-        <div><dt>쪽수</dt><dd>${info.pageCount ? Number(info.pageCount).toLocaleString("ko-KR") + "쪽" : "정보 없음"}</dd></div>
-        <div><dt>평점</dt><dd>${escapeHTML(bookRating(book))}</dd></div>
-        <div><dt>평가 참여</dt><dd>${bookRatingsCount(book).toLocaleString("ko-KR")}명</dd></div>
-        <div><dt>ISBN</dt><dd>${escapeHTML(isbn)}</dd></div>
-        <div><dt>언어</dt><dd>${escapeHTML(info.language || "정보 없음")}</dd></div>
-      </dl>
-      ${info.infoLink ? `<p><a class="external-book-link" href="${escapeHTML(info.infoLink)}" target="_blank" rel="noopener noreferrer">Google Books에서 더 보기 ↗</a></p>` : ""}
-    </div>`;
+    const movie = toMovie(data);   // #3 영화 객체 모양(title, poster, rating, overview 등)
+    document.title = movie.title;  // 브라우저 탭 제목
+    // 바꿀 곳 4: #3 openDetail의 그리기(포스터 w500, 제목, 개봉일, 평점, 줄거리)를 movie/{id} 응답으로 채움
+    // 포스터가 없으면 대체 표지(제목 첫 글자)
+    let poster = `<div class="poster-fallback">${escapeHTML(movie.title[0])}</div>`;
+    if (movie.poster !== null) {
+      poster = `<img class="poster" src="${posterUrl(movie.poster, "w500")}" alt="${escapeHTML(movie.title)} 포스터">`;
+    }
+    // 개봉일이 없으면 "개봉일 미정", 평점 0이면 "평점 없음"(보드 카드와 같은 규칙)
+    let date = "개봉일 미정";
+    if (movie.date !== "") date = "개봉일 " + movie.date;
+    let rating = "평점 없음";
+    if (movie.rating > 0) rating = "평점 " + movie.rating.toFixed(1);
+    // 줄거리가 비면 toMovie가 "줄거리 정보가 없습니다."를 넣어 줍니다
+    detail.innerHTML = `
+      ${poster}
+      <div class="info">
+        <h1>${escapeHTML(movie.title)}</h1>
+        <p class="meta">${escapeHTML(date)}, ${rating}</p>
+        <p>${escapeHTML(movie.overview)}</p>
+      </div>`;
+    // TODO 필수 4: 목록에 없던 정보 2개 이상을 여기에 더하기(장르 data.genres, 상영시간 data.runtime 등)
+    const genres = Array.isArray(data.genres) && data.genres.length > 0
+      ? data.genres.map(genre => escapeHTML(genre.name)).join(", ")
+      : "정보 없음";
+    const runtime = data.runtime ? data.runtime + "분" : "정보 없음";
+    const tagline = data.tagline ? `<p>${escapeHTML(data.tagline)}</p>` : "";
+    detail.querySelector(".info").insertAdjacentHTML(
+      "beforeend",
+      `${tagline}
+       <p class="meta">장르: ${genres}</p>
+       <p class="meta">상영시간: ${runtime}</p>`
+    );
   } catch (err) {
-    setState(detail, "error", "도서 정보를 불러오지 못했습니다. (" + err.message + ")");
+    setState(detail, "error", "영화 정보를 불러오지 못했습니다(" + err.message + ")");
   }
 }
-document.addEventListener("DOMContentLoaded", loadDetail);
+loadDetail();
