@@ -4,6 +4,7 @@
 // 모두 function으로 만들어 두었으므로 같은 이름의 함수를 자기 JS 파일에 만들면 그 함수가 이것을 대신합니다
 // (#3의 posterUrl을 옮겨 와도 오류 없음. 하는 일이 다른 #3의 saveLiked를 옮기면 찜 키가 바뀌니 옮기지 않음).
 // 변수(const, let)는 모두 함수 안에만 있어 여러분 코드의 이름과 부딪히지 않습니다.
+
 // ===== 키와 요청 주소 =====
 
 // getKey : 키 이름(예: "TMDB_KEY") ⇒ keys.js에 적은 그 키의 값(keys.js나 그 이름이 없으면 "")
@@ -394,7 +395,7 @@ function renderPeerPages() {
   }
   const list = Array.isArray(CONFIG.PAGES) ? CONFIG.PAGES : [];
   if (list.length === 0) {
-    setState(box, "empty", "아직 받은 페이지가 없습니다");
+    setState(box, "empty", "아직 받은 페이지가 없습니다(안내문 6절)");
     return;
   }
   let html = "";
