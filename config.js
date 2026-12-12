@@ -4,7 +4,7 @@
 const CONFIG = {
   SITE_NAME: "영화 플러스원",   // 공용 헤더의 서비스 이름
   MY_ID: "hagg0707",                    // 내 GitHub 아이디(소문자). 내 플러스원 메뉴가 pages/MY_ID/ 로 감
-  PAGES: [{ id: "030-4aud", name: "SNS인증" },{ id: "lehai26", name: "영화 plus one 페이지" },{ id: "03hyunseok04-crypto", name: "일석이조" },{ id: "tpjgmjwgddp-dot", name: "하루영양" },                      // PR로 받아 Merge한 동료 페이지(받은 뒤 내가 한 줄씩 더함)
+  PAGES: [{ id: "030-4aud", name: "SNS인증" },{ id: "lehai26", name: "영화 plus one 페이지" },{ id: "03hyunseok04-crypto", name: "일석이조" },{ id: "tpjgmjwgddp-dot", name: "하루영양" },{ id: "binbin-ai", name: "개봉일에 어떤 사건이?" },                      // PR로 받아 Merge한 동료 페이지(받은 뒤 내가 한 줄씩 더함)
     // { id: "", name: "" },
   ]
 };
